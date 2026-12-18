@@ -6,7 +6,7 @@ El objetivo de este proyecto es doble: construir una herramienta funcional y ada
 
 ## Estado actual
 
-🚧 **En preparación inicial**
+**En preparación inicial**
 
 Actualmente se está configurando el Android SDK (API 36.1 / Android 16) y el emulador desde Android Studio (como herramienta auxiliar). El desarrollo del código se llevará a cabo en IntelliJ IDEA.
 
