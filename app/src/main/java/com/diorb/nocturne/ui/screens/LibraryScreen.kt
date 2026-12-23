@@ -22,18 +22,10 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 
-private enum class LibraryCategory {
-    SONGS,
-    ALBUMS,
-    ARTISTS
-}
+
 
 @Composable
 fun LibraryScreen() {
-
-    var selectedCategory by remember {
-        mutableStateOf(LibraryCategory.SONGS)
-    }
 
     Column(
         modifier = Modifier
@@ -62,50 +54,10 @@ fun LibraryScreen() {
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.spacedBy(8.dp)
         ) {
-            CategoryTab(
-                label = "Canciones",
-                selected = selectedCategory == LibraryCategory.SONGS,
-                modifier = Modifier.weight(1f)
-            ) {
-                selectedCategory = LibraryCategory.SONGS
-            }
 
-            CategoryTab(
-                label = "Álbumes",
-                selected = selectedCategory == LibraryCategory.ALBUMS,
-                modifier = Modifier.weight(1f)
-            ) {
-                selectedCategory = LibraryCategory.ALBUMS
-            }
-
-            CategoryTab(
-                label = "Artistas",
-                selected = selectedCategory == LibraryCategory.ARTISTS,
-                modifier = Modifier.weight(1f)
-            ) {
-                selectedCategory = LibraryCategory.ARTISTS
-            }
         }
 
         Spacer(modifier = Modifier.height(32.dp))
-
-        // Contenido según la categoría
-        when (selectedCategory) {
-            LibraryCategory.SONGS -> EmptyLibraryCategory(
-                title = "No hay canciones",
-                description = "Aquí aparecerán las canciones de tu dispositivo."
-            )
-
-            LibraryCategory.ALBUMS -> EmptyLibraryCategory(
-                title = "No hay álbumes",
-                description = "Tus álbumes aparecerán aquí cuando encontremos música."
-            )
-
-            LibraryCategory.ARTISTS -> EmptyLibraryCategory(
-                title = "No hay artistas",
-                description = "Aquí podrás explorar tu colección por artista."
-            )
-        }
     }
 }
 
