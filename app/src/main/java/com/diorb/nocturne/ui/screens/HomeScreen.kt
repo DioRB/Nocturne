@@ -22,6 +22,19 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import android.Manifest
+import android.content.pm.PackageManager
+import android.os.Build
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
+import androidx.compose.ui.platform.LocalContext
+import androidx.core.content.ContextCompat
+import androidx.lifecycle.viewmodel.compose.viewModel
+import com.diorb.nocturne.ui.viewmodel.MusicViewModel
+import com.diorb.nocturne.ui.screens.MusicLibraryScreen
+
 
 private enum class MainDestination {
     HOME,
@@ -35,6 +48,39 @@ fun HomeScreen(
 ) {
     var selectedDestination by remember {
         mutableStateOf(MainDestination.HOME)
+    }
+
+    val context = LocalContext.current
+
+    val musicViewModel: MusicViewModel = viewModel()
+
+    val uiState by musicViewModel.uiState.collectAsState()
+
+    val permission = if (Build.VERSION.SDK_INT >= 33) {
+        Manifest.permission.READ_MEDIA_AUDIO
+    } else {
+        Manifest.permission.READ_EXTERNAL_STORAGE
+    }
+
+    var hasAudioPermission by remember {
+        mutableStateOf(
+            ContextCompat.checkSelfPermission(
+                context,
+                permission
+            ) == PackageManager.PERMISSION_GRANTED
+        )
+    }
+
+    val permissionLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.RequestPermission()
+    ) { granted ->
+        hasAudioPermission = granted
+    }
+
+    LaunchedEffect(hasAudioPermission) {
+        if (hasAudioPermission) {
+            musicViewModel.loadSongs()
+        }
     }
 
     Scaffold(
@@ -57,7 +103,17 @@ fun HomeScreen(
             color = MaterialTheme.colorScheme.background
         ) {
             when (selectedDestination) {
-                MainDestination.HOME -> LibraryScreen()
+                MainDestination.HOME -> {
+                    MusicLibraryScreen(
+                        songs = uiState.songs,
+                        isLoading = uiState.isLoading,
+                        error = uiState.error,
+                        hasPermission = hasAudioPermission,
+                        onRequestPermission = {
+                            permissionLauncher.launch(permission)
+                        }
+                    )
+                }
                 MainDestination.SEARCH -> SearchScreen()
                 MainDestination.SETTINGS -> SettingsScreen()
             }
